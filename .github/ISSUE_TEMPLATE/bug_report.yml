@@ -1,0 +1,45 @@
+name: Bug
+description: Algo não funcionou como esperado
+labels: [bug]
+body:
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o comportamento observado e o que você esperava.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abri o RedCore
+        2. Observei a aba CPU/GPU...
+        3. ...
+    validations:
+      required: false
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do RedCore
+      placeholder: 1.0.0
+    validations:
+      required: false
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - Outro
+    validations:
+      required: false
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto extra
+      description: Print da tela, modelo da CPU/GPU, se está elevado (admin) e se o driver PawnIO está instalado…
+    validations:
+      required: false

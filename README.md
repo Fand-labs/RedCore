@@ -1,5 +1,10 @@
 # RedCore
 
+[![Release](https://img.shields.io/github/v/release/Fand-labs/RedCore?color=e5484d)](https://github.com/Fand-labs/RedCore/releases)
+[![License](https://img.shields.io/github/license/Fand-labs/RedCore?color=e5484d)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-242426)](#)
+[![.NET](https://img.shields.io/badge/.NET-10-242426)](https://dotnet.microsoft.com)
+
 Monitor de hardware para Windows com foco em **AMD (Ryzen + Radeon)**: visual dark
 profissional em preto, branco e cinza, com destaques em vermelho, laranja e amarelo.
 
@@ -94,4 +99,9 @@ RedCore\
 
 ## Licença
 
-Uso pessoal por enquanto; publicação futura no GitHub em avaliação.
+[MIT](LICENSE) © Fand-labs
+
+## Contribuindo
+
+Ideias, bugs e PRs são bem-vindos: veja [CONTRIBUTING.md](CONTRIBUTING.md)
+e [SECURITY.md](SECURITY.md) para reportes de segurança.
