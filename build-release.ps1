@@ -16,8 +16,8 @@
 #   Apos publicar com sucesso, o novo exe ocupa o nome original.
 #   Sem backup possivel, o exe anterior nunca e sobrescrito.
 #
-# Uso: powershell -ExecutionPolicy Bypass -File build-release.ps1 -Version 1.0
-param([string]$Version = "1.0", [switch]$KeepOld)
+# Uso: powershell -ExecutionPolicy Bypass -File build-release.ps1 -Version 2.0
+param([string]$Version = "2.0", [switch]$KeepOld)
 $ErrorActionPreference = "Stop"
 
 $root = $PSScriptRoot

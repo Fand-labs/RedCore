@@ -115,6 +115,8 @@ public partial class MainWindow : Window
     private TempRowUi[] _gpuTempRows = Array.Empty<TempRowUi>();
     private readonly List<FanAnimator> _cpuFanAnimators = new();
     private readonly List<FanAnimator> _gpuFanAnimators = new();
+    private readonly List<FanAnimator> _homeCpuFanAnimators = new();
+    private readonly List<FanAnimator> _homeGpuFanAnimators = new();
     private TimeSpan _lastRenderTime = TimeSpan.Zero;
     private int _renderTick;
 
@@ -190,9 +192,11 @@ public partial class MainWindow : Window
         HomeCpuName.Text = _stats.CpuName;
         CpuNameText.Text = _stats.CpuName;
         CpuSubText.Text = $"{Environment.ProcessorCount} threads · base {_stats.BaseMHz / 1000:0.0} GHz";
+        HomeCpuSub.Text = CpuSubText.Text;
         HomeGpuName.Text = _stats.GpuName;
         GpuNameText.Text = _stats.GpuName;
         GpuSubText.Text = $"{_stats.GpuDriver} · {_stats.GpuMemory} VRAM · PCI {_stats.GpuPci}";
+        HomeGpuSub.Text = GpuSubText.Text;
         AddStaticLine(FanLine, $"Tjmax {_stats.CpuName}: {_limits.CpuTjMax:0} °C (referência AMD)");
         GpuLimitsLine.Text = _limits.DescribeGpu();
         if (!_stats.Msr.Available)
@@ -203,6 +207,11 @@ public partial class MainWindow : Window
         BuildCoreRows();
         BuildGpuTempRows();
         BuildFanVisuals();
+        _ = Task.Run(() =>
+        {
+            var dimms = RamProvider.GetDimms();
+            Dispatcher.BeginInvoke(() => ApplyDimms(dimms));
+        });
         UpdateDeviceImages();
     }
 
@@ -214,6 +223,8 @@ public partial class MainWindow : Window
             _cpuImg = cpu;
             CpuImage.Source = cpu;
             CpuImage.Visibility = cpu is null ? Visibility.Collapsed : Visibility.Visible;
+            HomeCpuImage.Source = cpu;
+            HomeCpuImage.Visibility = cpu is null ? Visibility.Collapsed : Visibility.Visible;
         }
         var gpu = DeviceImages.ForGpu(_stats.GpuName);
         if (!ReferenceEquals(gpu, _gpuImg))
@@ -221,6 +232,57 @@ public partial class MainWindow : Window
             _gpuImg = gpu;
             GpuImage.Source = gpu;
             GpuImage.Visibility = gpu is null ? Visibility.Collapsed : Visibility.Visible;
+            HomeGpuImage.Source = gpu;
+            HomeGpuImage.Visibility = gpu is null ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
+    private void ApplyDimms(List<RamDimm> dimms)
+    {
+        RamDimms.Children.Clear();
+        var style = (Style)FindResource("SecondaryCard");
+
+        if (dimms.Count == 0)
+        {
+            RamDimms.Children.Add(new Border
+            {
+                Style = style,
+                Margin = new Thickness(0, 0, 8, 0),
+                Child = new TextBlock { Text = "slots não detectados", Foreground = ChipFg, FontSize = 11 },
+            });
+            return;
+        }
+
+        var dimmList = dimms.Take(4).ToList();
+        for (int i = 0; i < dimmList.Count; i++)
+        {
+            var d = dimmList[i];
+            var slotTitle = d.Slot.Length > 0 ? d.Slot : "DIMM";
+            if (dimmList.Count(x => x.Slot == d.Slot) > 1) slotTitle += $" · {i + 1}º pente";
+            var stack = new StackPanel();
+            stack.Children.Add(new TextBlock
+            {
+                Text = slotTitle,
+                Foreground = TextFg, FontSize = 12, FontWeight = FontWeights.SemiBold,
+            });
+            stack.Children.Add(new TextBlock
+            {
+                Text = $"{d.CapacityBytes / 1073741824.0:0} GB · {(d.SpeedMhz > 0 ? $"{d.SpeedMhz} MHz" : "—")}",
+                Foreground = ChipFg, FontSize = 11, Margin = new Thickness(0, 2, 0, 0),
+            });
+            if (d.Manufacturer.Length > 0)
+                stack.Children.Add(new TextBlock
+                {
+                    Text = d.Manufacturer, Foreground = ChipFg, FontSize = 10, Margin = new Thickness(0, 1, 0, 0),
+                });
+
+            RamDimms.Children.Add(new Border
+            {
+                Style = style,
+                Margin = new Thickness(0, 0, 8, 0),
+                MinWidth = 168,
+                Child = stack,
+            });
         }
     }
 
@@ -424,6 +486,26 @@ public partial class MainWindow : Window
             _gpuFanAnimators.Add(a);
             GpuFanHosts.Children.Add(a.Host);
         }
+
+        HomeCpuFanHosts.Children.Clear();
+        _homeCpuFanAnimators.Clear();
+        for (int i = 0; i < 1; i++)
+        {
+            var a = CreateFanAnimator(56);
+            a.Host.Margin = new Thickness(0, 0, 8, 0);
+            _homeCpuFanAnimators.Add(a);
+            HomeCpuFanHosts.Children.Add(a.Host);
+        }
+
+        HomeGpuFanHosts.Children.Clear();
+        _homeGpuFanAnimators.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            var a = CreateFanAnimator(52);
+            a.Host.Margin = new Thickness(0, 0, 8, 0);
+            _homeGpuFanAnimators.Add(a);
+            HomeGpuFanHosts.Children.Add(a.Host);
+        }
     }
 
     private void BuildCoreRows()
@@ -504,6 +586,8 @@ public partial class MainWindow : Window
         if (dt <= 0) return;
         foreach (var a in _cpuFanAnimators) a.Update(dt);
         foreach (var a in _gpuFanAnimators) a.Update(dt);
+        foreach (var a in _homeCpuFanAnimators) a.Update(dt);
+        foreach (var a in _homeGpuFanAnimators) a.Update(dt);
     }
 
     private void RenderLatest()
@@ -545,6 +629,8 @@ public partial class MainWindow : Window
                                                        x.Name.Contains("Package", StringComparison.OrdinalIgnoreCase))
                        ?? snap.Sensors.FirstOrDefault(x => x.Category == "CPU" && x.Kind == "power");
         DetailPower.Text = cpuPower is not null ? cpuPower.Value.ToString("0") : "--";
+        HomeCpuVoltage.Text = DetailVoltage.Text;
+        HomeCpuPower.Text = DetailPower.Text;
 
         if (m is not null)
         {
@@ -589,6 +675,24 @@ public partial class MainWindow : Window
             }
         }
 
+        if (_homeCpuFanAnimators.Count > 0)
+        {
+            var ha = _homeCpuFanAnimators[0];
+            if (pickedCpuFan is not null)
+            {
+                ha.Host.Visibility = Visibility.Visible;
+                ha.SetTarget(pickedCpuFan.Value);
+            }
+            else
+            {
+                ha.Host.Visibility = Visibility.Collapsed;
+                ha.SetTarget(0);
+            }
+        }
+        HomeFanLine.Text = pickedCpuFan is not null
+            ? $"Fan #2 {pickedCpuFan.Value:0} RPM"
+            : "sensor indisponível";
+
         FanLine.Text = pickedCpuFan is not null
             ? "Ventoinha da CPU (Fan #2): " + $"{pickedCpuFan.Value:0} RPM" +
               (motherboardPwms.FirstOrDefault(p => p.Name == pickedCpuFan.Name) is { } pwm
@@ -618,7 +722,6 @@ public partial class MainWindow : Window
         HomeGpuGhz.Text = gpuClock is not null ? gpuClock.Value.ToString("N0") : "--";
         HomeGpuUsage.Text = gpuLoad is not null ? gpuLoad.Value.ToString("0") : "--";
         HomeGpuTemp.Text = gpuCoreTemp is not null ? gpuCoreTemp.Value.ToString("0") : "--";
-        HomeGpuFan.Text = gpuFan is not null ? gpuFan.Value.ToString("0") : "--";
 
         GpuCoreClock.Text = gpuClock is not null ? gpuClock.Value.ToString("N0") : "--";
         GpuMemClock.Text = gpuMemClock is not null ? gpuMemClock.Value.ToString("N0") : "--";
@@ -626,6 +729,9 @@ public partial class MainWindow : Window
         GpuUsageBig.Text = gpuLoad is not null ? gpuLoad.Value.ToString("0") : "--";
         GpuVoltage.Text = gpuVoltage is not null ? gpuVoltage.Value.ToString("0.00") : "--";
         GpuPowerBig.Text = gpuPower is not null ? gpuPower.Value.ToString("0") : "--";
+        HomeGpuMemClock.Text = GpuMemClock.Text;
+        HomeGpuVoltage.Text = GpuVoltage.Text;
+        HomeGpuPower.Text = GpuPowerBig.Text;
 
         // barras: uso (vermelho da marca) e temperatura (cor conforme proximidade do limite real)
         _mHomeCpuUsage?.Set(s.CpuUsage, Accent);
@@ -704,6 +810,21 @@ public partial class MainWindow : Window
                 a.SetTarget(0);
             }
         }
+        for (int i = 0; i < _homeGpuFanAnimators.Count; i++)
+        {
+            var a = _homeGpuFanAnimators[i];
+            if (i < desiredGpuFans && gpuFanSorted.Count > 0)
+            {
+                a.Host.Visibility = Visibility.Visible;
+                a.SetTarget(gpuFanSorted[Math.Min(i, gpuFanSorted.Count - 1)].Value);
+            }
+            else
+            {
+                a.Host.Visibility = Visibility.Collapsed;
+                a.SetTarget(0);
+            }
+        }
+
         GpuFanLine.Text = gpuFans.Count > 0
             ? string.Join("  ·  ", gpuFans.Select(x =>
             {
@@ -712,8 +833,30 @@ public partial class MainWindow : Window
                 return pwm is not null ? txt + $" · PWM {pwm.Value:0}%" : txt;
             }))
             : "ventoinha indisponível";
+        HomeGpuFanLine.Text = GpuFanLine.Text;
 
         GpuLimitsLine.Text = _limits.DescribeGpu() + (_gpuPowerMax > 0 ? $" · máx {_gpuPowerMax:0} W" : "");
+
+        var ram = RamProvider.SampleUsage();
+        if (ram.TotalBytes > 0)
+        {
+            double usedGb = ram.UsedBytes / 1073741824.0;
+            double totalGb = ram.TotalBytes / 1073741824.0;
+            double availGb = ram.AvailableBytes / 1073741824.0;
+            double pct = ram.UsedPercent;
+            RamUsedText.Text = $"{usedGb:0.0}";
+            RamTotalText.Text = $"/ {totalGb:0} GB";
+            RamPctText.Text = $"{pct:0}% em uso · {availGb:0.0} GB livres";
+            RamFillCol.Width = new GridLength(Math.Max(0.001, pct), GridUnitType.Star);
+            RamRestCol.Width = new GridLength(Math.Max(0.001, 100 - pct), GridUnitType.Star);
+            RamFillBorder.Background = TempBrush(pct, 100);
+        }
+        else
+        {
+            RamUsedText.Text = "--";
+            RamTotalText.Text = "/ -- GB";
+            RamPctText.Text = "uso de memória indisponível";
+        }
 
         // imagens de dispositivo: checa o cache local so a cada ~5 s (download termina em background)
         if (++_renderTick % 20 == 0) UpdateDeviceImages();

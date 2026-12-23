@@ -218,28 +218,51 @@
             <Grid Grid.Row="1">
 
                 <!-- INICIO -->
-                <ScrollViewer x:Name="PanelHome" VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <Border Style="{StaticResource Card}">
+                                <Grid x:Name="PanelHome">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- CPU (mini dashboard) -->
+                        <Border Grid.Column="0" Style="{StaticResource Card}" Padding="16,14" Margin="0,0,12,0">
                             <StackPanel>
-                                <TextBlock Text="CPU" Style="{StaticResource CardLabel}" />
-                                <TextBlock x:Name="HomeCpuName" FontSize="20" FontWeight="SemiBold"
-                                           Margin="0,2,0,0" TextWrapping="Wrap" />
-                                <UniformGrid Columns="4" Margin="0,12,0,0">
-                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="PROCESSADOR" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="HomeCpuName" FontSize="17" FontWeight="SemiBold"
+                                                   Margin="0,2,0,0" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="HomeCpuSub" Style="{StaticResource SubLine}" Text="--" />
+                                    </StackPanel>
+                                    <Image x:Name="HomeCpuImage" Grid.Column="1" Width="84" Height="64" Stretch="Uniform"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10,0,0,0" />
+                                </Grid>
+
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,8">
                                         <StackPanel>
                                             <TextBlock Text="USO" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeCpuUsage" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeCpuUsage" Text="--" Style="{StaticResource DashboardValue}" />
                                                 <TextBlock Text="%" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
-                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,0">
+                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <TextBlock Text="TEMPERATURA" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeCpuTemp" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeCpuTemp" Text="--" Style="{StaticResource DashboardValue}" />
                                                 <TextBlock Text="°C" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
@@ -248,7 +271,7 @@
                                         <StackPanel>
                                             <TextBlock Text="FREQUÊNCIA" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeCpuGhz" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeCpuGhz" Text="--" Style="{StaticResource DashboardValueSmall}" />
                                                 <TextBlock Text="GHz" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
@@ -257,8 +280,41 @@
                                         <StackPanel>
                                             <TextBlock Text="VENTOINHA" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeCpuFan" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeCpuFan" Text="--" Style="{StaticResource DashboardValueSmall}" />
                                                 <TextBlock Text="RPM" Style="{StaticResource StatUnit}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <WrapPanel x:Name="HomeCpuFanHosts" Grid.Column="0" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="HomeFanLine" FontSize="12" Foreground="#C9C9CB"
+                                                   TextWrapping="Wrap" Text="sensor indisponível" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="VOLTAGEM" Style="{StaticResource CardLabel}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="HomeCpuVoltage" Text="--" Style="{StaticResource SecondaryValue}" />
+                                                <TextBlock Text="V" Style="{StaticResource StatUnit}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SecondaryCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="POTÊNCIA" Style="{StaticResource CardLabel}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="HomeCpuPower" Text="--" Style="{StaticResource SecondaryValue}" />
+                                                <TextBlock Text="W" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -266,54 +322,130 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                        <!-- GPU (mini dashboard) -->
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="16,14">
                             <StackPanel>
-                                <TextBlock Text="GPU" Style="{StaticResource CardLabel}" />
-                                <TextBlock x:Name="HomeGpuName" FontSize="20" FontWeight="SemiBold"
-                                           Margin="0,2,0,0" TextWrapping="Wrap" />
-                                <UniformGrid Columns="4" Margin="0,12,0,0">
-                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="HomeGpuName" FontSize="17" FontWeight="SemiBold"
+                                                   Margin="0,2,0,0" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="HomeGpuSub" Style="{StaticResource SubLine}" Text="--" />
+                                    </StackPanel>
+                                    <Image x:Name="HomeGpuImage" Grid.Column="1" Width="150" Height="64" Stretch="Uniform"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10,0,0,0" />
+                                </Grid>
+
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,8">
                                         <StackPanel>
                                             <TextBlock Text="USO" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeGpuUsage" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeGpuUsage" Text="--" Style="{StaticResource DashboardValue}" />
                                                 <TextBlock Text="%" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
-                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,0">
+                                    <Border Style="{StaticResource IndicatorCard}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <TextBlock Text="TEMPERATURA" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeGpuTemp" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeGpuTemp" Text="--" Style="{StaticResource DashboardValue}" />
                                                 <TextBlock Text="°C" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
                                     <Border Style="{StaticResource IndicatorCard}" Margin="0,0,8,0">
                                         <StackPanel>
-                                            <TextBlock Text="FREQUÊNCIA" Style="{StaticResource CardLabel}" />
+                                            <TextBlock Text="CORE CLOCK" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeGpuGhz" Text="--" Style="{StaticResource StatValue}" />
+                                                <TextBlock x:Name="HomeGpuGhz" Text="--" Style="{StaticResource DashboardValueSmall}" />
                                                 <TextBlock Text="MHz" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
                                     <Border Style="{StaticResource IndicatorCard}">
                                         <StackPanel>
-                                            <TextBlock Text="VENTOINHA" Style="{StaticResource CardLabel}" />
+                                            <TextBlock Text="MEM CLOCK" Style="{StaticResource CardLabel}" />
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="HomeGpuFan" Text="--" Style="{StaticResource StatValue}" />
-                                                <TextBlock Text="RPM" Style="{StaticResource StatUnit}" />
+                                                <TextBlock x:Name="HomeGpuMemClock" Text="--" Style="{StaticResource DashboardValueSmall}" />
+                                                <TextBlock Text="MHz" Style="{StaticResource StatUnit}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </UniformGrid>
-                                <TextBlock x:Name="GpuDetailLine" Text="aguardando sensores" Style="{StaticResource SubLine}" />
+
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <WrapPanel x:Name="HomeGpuFanHosts" Grid.Column="0" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="HomeGpuFanLine" FontSize="12" Foreground="#C9C9CB"
+                                                   TextWrapping="Wrap" Text="ventoinha indisponível" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="VOLTAGEM" Style="{StaticResource CardLabel}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="HomeGpuVoltage" Text="--" Style="{StaticResource SecondaryValue}" />
+                                                <TextBlock Text="V" Style="{StaticResource StatUnit}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SecondaryCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="POTÊNCIA" Style="{StaticResource CardLabel}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="HomeGpuPower" Text="--" Style="{StaticResource SecondaryValue}" />
+                                                <TextBlock Text="W" Style="{StaticResource StatUnit}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <TextBlock x:Name="GpuDetailLine" Style="{StaticResource SubLine}" Margin="0,10,0,0" Text="aguardando sensores" />
                             </StackPanel>
                         </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                    </Grid>
+
+                    <!-- RAM -->
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="18,14" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource CardLabel}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="RamUsedText" Text="--" Style="{StaticResource DashboardValue}" />
+                                    <TextBlock x:Name="RamTotalText" Text="/ -- GB" Style="{StaticResource StatUnit}" />
+                                </StackPanel>
+                                <Grid Height="6" Margin="0,8,0,0">
+                                    <Border Background="#2B2B2D" CornerRadius="3" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition x:Name="RamFillCol" Width="0.001*" />
+                                            <ColumnDefinition x:Name="RamRestCol" Width="1*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="RamFillBorder" Background="#E5484D" CornerRadius="3" />
+                                    </Grid>
+                                </Grid>
+                                <TextBlock x:Name="RamPctText" Style="{StaticResource SubLine}" Text="--" />
+                            </StackPanel>
+                            <WrapPanel x:Name="RamDimms" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </Grid>
 
                 <!-- CPU: dashboard -->
                 <Border x:Name="PanelCpu" Style="{StaticResource Card}" Padding="18,14" Visibility="Collapsed">

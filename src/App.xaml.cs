@@ -51,6 +51,10 @@ public partial class App : Application
             Console.WriteLine($"PDH atual: {s.CurrentMHz:0} MHz");
             Console.WriteLine($"Uso: {s.CpuUsage:0.0}%");
             Console.WriteLine($"GPU: {s.GpuName} ({s.GpuMemory}) driver {s.GpuDriver}");
+            var ramUsage = RamProvider.SampleUsage();
+            Console.WriteLine($"RAM: {ramUsage.UsedBytes / 1073741824.0:0.0} GB de {ramUsage.TotalBytes / 1073741824.0:0} GB ({ramUsage.UsedPercent:0}%)");
+            foreach (var dimm in RamProvider.GetDimms())
+                Console.WriteLine($"  {dimm.Slot}: {dimm.CapacityBytes / 1073741824.0:0} GB @ {dimm.SpeedMhz} MHz ({dimm.Manufacturer})");
             var msr = stats.Msr;
             Console.WriteLine($"MSR disponível: {msr.Available}{(msr.Available ? "" : " - " + msr.UnavailableReason)}");
             if (msr.Available)

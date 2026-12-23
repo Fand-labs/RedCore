@@ -44,9 +44,9 @@ profissional em preto, branco e cinza, com destaques em vermelho, laranja e amar
 
 Duas formas, no mesmo padrão do perfil:
 
-- **Portátil**: extraia `RedCore-1.0-portable.zip` — um único exe auto-contido
+- **Portátil**: extraia `RedCore-2.0-portable.zip` — um único exe auto-contido
   (sem instalar .NET), rode de qualquer pasta.
-- **Instalador**: extraia `RedCore-1.0-installer.zip` e rode `Instalar.cmd`
+- **Instalador**: extraia `RedCore-2.0-installer.zip` e rode `Instalar.cmd`
   (instala em `%LOCALAPPDATA%\Programs\RedCore`, cria atalho no Menu Iniciar
   e entrada de desinstalação — sem precisar de admin).
 

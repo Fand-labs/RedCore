@@ -1,5 +1,21 @@
 # Registro de alterações
 
+## [2.0.0] — 23/12/2026
+
+Redesenho da tela inicial como painel único.
+
+### Tela inicial (nova proposta visual)
+- Início refeita lado a lado: **CPU** (esquerda) e **GPU** (direita) em mini-dashboards
+  com imagem do componente, cards de uso/temperatura/frequência/ventoinha, ventoinhas
+  animadas e voltagem/potência — sem espaço morto e sem duplicar as abas de detalhe.
+- GPU na Início ganha Core/Memory Clock separados (MHz) e as três hélices da RX 7600.
+
+### Memória RAM (novo)
+- Faixa de RAM na Início: total/usado/livre e barra de uso (GlobalMemoryStatusEx).
+- Um card por pente detectado (WMI): slot, capacidade, frequência configurada e
+  fabricante — ex.: dois pentes de 8 GB @ 3400 MHz identificados separadamente.
+- `--dump` passa a listar o uso de RAM e cada pente.
+
 ## [1.0.0] — 23/12/2026
 
 Primeira versão consolidada, já como **RedCore**.
