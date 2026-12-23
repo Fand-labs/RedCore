@@ -5,10 +5,12 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-242426)](#)
 [![.NET](https://img.shields.io/badge/.NET-10-242426)](https://dotnet.microsoft.com)
 
+<p align="center">
+  <img src="docs/assets/social-preview.png" alt="RedCore" width="800">
+</p>
+
 Monitor de hardware para Windows com foco em **AMD (Ryzen + Radeon)**: visual dark
 profissional em preto, branco e cinza, com destaques em vermelho, laranja e amarelo.
-
-![Ícone do RedCore](src/Assets/redcore.svg)
 
 ## O que faz
 
