@@ -40,11 +40,13 @@ profissional em preto, branco e cinza, com destaques em vermelho, laranja e amar
 
 ## Usar o executável
 
-O pacote portátil é um único exe auto-contido (sem instalar .NET):
+Duas formas, no mesmo padrão do perfil:
 
-```
-dist\v1\RedCore.exe            (ou extraia RedCore-portable.zip)
-```
+- **Portátil**: extraia `RedCore-1.0-portable.zip` — um único exe auto-contido
+  (sem instalar .NET), rode de qualquer pasta.
+- **Instalador**: extraia `RedCore-1.0-installer.zip` e rode `Instalar.cmd`
+  (instala em `%LOCALAPPDATA%\Programs\RedCore`, cria atalho no Menu Iniciar
+  e entrada de desinstalação — sem precisar de admin).
 
 Clique e rode: ele pede elevação sozinho. Para voltar à versão anterior, renomeie
 `RedCore.exe.bak` de volta para `RedCore.exe`.

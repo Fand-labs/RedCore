@@ -2,8 +2,9 @@
 #
 # Politica de versoes:
 #   dist\v<major>\              uma pasta por versao MAJOR (v0, v1, ...)
-#     RedCore.exe             sempre a ultima minor publicada
-#     RedCore-portable.zip    idem
+#     RedCore.exe               sempre a ultima minor publicada
+#     RedCore-<versao>-portable.zip   idem (exe unico, sem instalar)
+#     RedCore-<versao>-installer.zip  idem (exe + Instalar.cmd)
 #     version.txt               qual versao esta ali
 # Atualizacoes menores (0.8 -> 0.9) sobrescrevem a mesma pasta.
 # Uma pasta nova so nasce numa transicao de MAJOR (v0 -> v1).
@@ -68,7 +69,18 @@ dotnet publish (Join-Path $root "src") -c Release -r win-x64 --self-contained tr
     -o $stage --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou" }
 
-Compress-Archive (Join-Path $stage "RedCore.exe") (Join-Path $out "RedCore-portable.zip") -Force
+Compress-Archive (Join-Path $stage "RedCore.exe") (Join-Path $out "RedCore-$Version-portable.zip") -Force
+
+# pacote instalador (mesmo padrao do perfil: exe + Instalar.cmd)
+$instStage = Join-Path $dist ".stage-installer"
+Remove-Item $instStage -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory $instStage -Force | Out-Null
+Copy-Item (Join-Path $stage "RedCore.exe") $instStage
+Copy-Item (Join-Path $root "installer\install.ps1") $instStage
+Copy-Item (Join-Path $root "installer\uninstall.ps1") $instStage
+Copy-Item (Join-Path $root "installer\Instalar.cmd") $instStage
+Compress-Archive (Join-Path $instStage "*") (Join-Path $out "RedCore-$Version-installer.zip") -Force
+Remove-Item $instStage -Recurse -Force -ErrorAction SilentlyContinue
 
 $copied = $false
 $inUse = $false
