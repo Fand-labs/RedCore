@@ -1,0 +1,7 @@
+bin/
+obj/
+dist/
+*.user
+
+# material de referencia local (nao vai para o repo)
+expls/
