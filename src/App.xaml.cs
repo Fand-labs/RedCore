@@ -1,7 +1,13 @@
 using System.Diagnostics;
+using System.IO;
 using System.Security.Principal;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace RedCore;
 
@@ -52,9 +58,15 @@ public partial class App : Application
             Console.WriteLine($"Uso: {s.CpuUsage:0.0}%");
             Console.WriteLine($"GPU: {s.GpuName} ({s.GpuMemory}) driver {s.GpuDriver}");
             var ramUsage = RamProvider.SampleUsage();
-            Console.WriteLine($"RAM: {ramUsage.UsedBytes / 1073741824.0:0.0} GB de {ramUsage.TotalBytes / 1073741824.0:0} GB ({ramUsage.UsedPercent:0}%)");
-            foreach (var dimm in RamProvider.GetDimms())
-                Console.WriteLine($"  {dimm.Slot}: {dimm.CapacityBytes / 1073741824.0:0} GB @ {dimm.SpeedMhz} MHz ({dimm.Manufacturer})");
+            Console.WriteLine($"RAM: {ramUsage.UsedBytes / 1073741824.0:0.0} GB de {ramUsage.TotalBytes / 1073741824.0:0.0} GB ({ramUsage.UsedPercent:0}%) | disponivel {ramUsage.AvailableBytes / 1073741824.0:0.0} GB");
+            if (ramUsage.HasVirtual)
+                Console.WriteLine($"Virtual (commit): usada {ramUsage.VirtualUsedBytes / 1073741824.0:0.0} GB de {ramUsage.VirtualTotalBytes / 1073741824.0:0.0} GB ({ramUsage.VirtualUsedPercent:0}%) | disponivel {ramUsage.VirtualAvailableBytes / 1073741824.0:0.0} GB");
+            else
+                Console.WriteLine("Virtual (commit): indisponivel");
+            var dimms = RamProvider.GetDimms();
+            Console.WriteLine($"Pentes: {dimms.Count}");
+            foreach (var dimm in dimms)
+                Console.WriteLine($"  {dimm.Identity}: slot={dimm.SlotDisplay}; banco={dimm.BankDisplay}; {dimm.CapacityBytes / 1073741824.0:0.#} GB; tipo={dimm.TypeDisplay}; freq={dimm.SpeedDisplay}; fabricante={dimm.ManufacturerDisplay}");
             var msr = stats.Msr;
             Console.WriteLine($"MSR disponível: {msr.Available}{(msr.Available ? "" : " - " + msr.UnavailableReason)}");
             if (msr.Available)
@@ -90,11 +102,43 @@ public partial class App : Application
 
         if (e.Args.Contains("--uitest"))
         {
+            var shotDir = "";
+            int shotIdx = Array.IndexOf(e.Args, "--screenshot");
+            if (shotIdx >= 0 && shotIdx + 1 < e.Args.Length) shotDir = e.Args[shotIdx + 1];
+
             var w = new MainWindow();
             var hwnd = new WindowInteropHelper(w).EnsureHandle();
-            Console.WriteLine($"UI OK hwnd=0x{hwnd:X} icon={(w.Icon is null ? "null" : "set")}");
+            w.Show();
+            PumpDispatcher(TimeSpan.FromMilliseconds(1800));
+
+            var tabs = new (string Name, Button Button, FrameworkElement Panel)[]
+            {
+                ("Início", w.TabHome, w.PanelHome),
+                ("CPU", w.TabCpu, w.PanelCpu),
+                ("GPU", w.TabGpu, w.PanelGpu),
+                ("RAM", w.TabRam, w.PanelRam),
+            };
+            bool navOk = true;
+            foreach (var t in tabs)
+            {
+                t.Button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                PumpDispatcher(TimeSpan.FromMilliseconds(80));
+                foreach (var other in tabs)
+                {
+                    var expected = ReferenceEquals(other.Panel, t.Panel) ? Visibility.Visible : Visibility.Collapsed;
+                    if (other.Panel.Visibility != expected) navOk = false;
+                }
+                Console.WriteLine($"TAB {t.Name}: visible={t.Panel.Visibility}");
+                if (shotDir.Length > 0) SaveScreenshot(w, t.Name, shotDir);
+            }
+            Console.WriteLine($"UI OK hwnd=0x{hwnd:X} icon={(w.Icon is null ? "null" : "set")} nav={(navOk ? "ok" : "FAIL")}");
+            Console.WriteLine($"CPU uso={w.HomeCpuUsage.Text}% temp={w.HomeCpuTemp.Text} freq={w.HomeCpuGhz.Text}GHz | GPU uso={w.HomeGpuUsage.Text}% temp={w.HomeGpuTemp.Text} core={w.HomeGpuGhz.Text}MHz");
+            Console.WriteLine($"RAM inicio: {w.RamUsedText.Text}{w.RamTotalText.Text} | {w.RamPctText.Text}");
+            Console.WriteLine($"RAM tab fisica: used={w.RamTabUsedText.Text}{w.RamTabTotalText.Text} pct={w.RamTabPctBig.Text} total={w.RamTabTotalCardText.Text} avail={w.RamTabAvailText.Text} | {w.RamTabSubText.Text}");
+            Console.WriteLine($"RAM tab virtual: total={w.RamTabVirtTotalText.Text} usada={w.RamTabVirtUsedText.Text} disponivel={w.RamTabVirtAvailText.Text} pct={w.RamTabVirtPctText.Text}");
+            Console.WriteLine($"RAM pentes: count={w.RamTabCountText.Text} cards={w.RamTabDimms.Children.Count} summary={w.RamTabSummary.Text}");
             w.Close();
-            Shutdown(0);
+            Shutdown(navOk ? 0 : 1);
             return;
         }
 
@@ -137,6 +181,37 @@ public partial class App : Application
         listener.Start();
 
         new MainWindow().Show();
+    }
+
+    private static void PumpDispatcher(TimeSpan duration)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = duration };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+
+    private static void SaveScreenshot(Window w, string name, string dir)
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            w.UpdateLayout();
+            int width = Math.Max(1, (int)Math.Ceiling(w.ActualWidth));
+            int height = Math.Max(1, (int)Math.Ceiling(w.ActualHeight));
+            var rtb = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(w);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(rtb));
+            var safe = name == "Início" ? "inicio" : name.ToLowerInvariant();
+            using var fs = File.Create(Path.Combine(dir, $"redcore-{safe}.png"));
+            enc.Save(fs);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"SHOT FAIL {name}: {ex.Message}");
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

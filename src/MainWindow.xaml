@@ -212,6 +212,7 @@
                 <Button x:Name="TabHome" Style="{StaticResource TabBtn}" Content="Início" Click="TabHome_Click" />
                 <Button x:Name="TabCpu" Style="{StaticResource TabBtn}" Content="CPU" Click="TabCpu_Click" Margin="6,0,0,0" />
                 <Button x:Name="TabGpu" Style="{StaticResource TabBtn}" Content="GPU" Click="TabGpu_Click" Margin="6,0,0,0" />
+                <Button x:Name="TabRam" Style="{StaticResource TabBtn}" Content="RAM" Click="TabRam_Click" Margin="6,0,0,0" />
             </StackPanel>
 
             <!-- paineis -->
@@ -660,6 +661,121 @@
 
                         <TextBlock x:Name="GpuLimitsLine" Style="{StaticResource SubLine}" Margin="0,10,0,0" Text="limites de referência: --" />
                     </StackPanel>
+                </Border>
+
+                <!-- RAM: detalhe -->
+                <Border x:Name="PanelRam" Style="{StaticResource Card}" Padding="18,14" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource CardLabel}" />
+                        <TextBlock x:Name="RamTabSummary" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" Text="--" />
+                        <TextBlock Style="{StaticResource SubLine}" Text="Uso em tempo real · memória física e virtual (commit) via API do Windows · pentes lidos uma vez via WMI" />
+
+                        <TextBlock Text="MEMÓRIA FÍSICA" Style="{StaticResource CardLabel}" Margin="0,10,0,0" />
+                        <Grid Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="EM USO" Style="{StaticResource CardLabel}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="RamTabUsedText" Text="--" Style="{StaticResource DashboardValue}" />
+                                    <TextBlock x:Name="RamTabTotalText" Text="/ -- GB" Style="{StaticResource StatUnit}" />
+                                </StackPanel>
+                                <Grid Height="7" Margin="0,10,0,0">
+                                    <Border Background="#2B2B2D" CornerRadius="3" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition x:Name="RamTabFillCol" Width="0.001*" />
+                                            <ColumnDefinition x:Name="RamTabRestCol" Width="1*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="RamTabFillBorder" Background="#E5484D" CornerRadius="3" />
+                                    </Grid>
+                                </Grid>
+                                <TextBlock x:Name="RamTabSubText" Style="{StaticResource SubLine}" Text="--" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="24,0,0,0">
+                                <TextBlock Text="USO %" Style="{StaticResource CardLabel}" HorizontalAlignment="Right" />
+                                <TextBlock x:Name="RamTabPctBig" Text="--" Style="{StaticResource DashboardValue}" TextAlignment="Right" />
+                            </StackPanel>
+                        </Grid>
+
+                        <UniformGrid Columns="3" Margin="0,10,0,0">
+                            <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="TOTAL" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabTotalCardText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                        <TextBlock Text="GB" Style="{StaticResource StatUnit}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="DISPONÍVEL" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabAvailText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                        <TextBlock Text="GB" Style="{StaticResource StatUnit}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SecondaryCard}">
+                                <StackPanel>
+                                    <TextBlock Text="PENTES" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabCountText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                        <TextBlock Text="pentes" Style="{StaticResource StatUnit}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <TextBlock Text="Memória virtual (commit)" Style="{StaticResource SectionTitle}" Margin="0,10,0,5" />
+                        <UniformGrid Columns="4">
+                            <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="TOTAL" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabVirtTotalText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                        <TextBlock Text="GB" Style="{StaticResource StatUnit}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="UTILIZADA" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabVirtUsedText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                        <TextBlock Text="GB" Style="{StaticResource StatUnit}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SecondaryCard}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="DISPONÍVEL" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabVirtAvailText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                        <TextBlock Text="GB" Style="{StaticResource StatUnit}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SecondaryCard}">
+                                <StackPanel>
+                                    <TextBlock Text="USO" Style="{StaticResource CardLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="RamTabVirtPctText" Text="--" Style="{StaticResource SecondaryValue}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <TextBlock Text="Pentes de memória" Style="{StaticResource SectionTitle}" Margin="0,10,0,5" />
+                        <WrapPanel x:Name="RamTabDimms" />
+                        <TextBlock Style="{StaticResource SubLine}" Margin="0,4,0,0"
+                                   Text="Campos não informados pelo firmware aparecem como indisponível." />
+                    </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </Grid>

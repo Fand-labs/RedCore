@@ -14,7 +14,12 @@ profissional em preto, branco e cinza, com destaques em vermelho, laranja e amar
 
 ## O que faz
 
-- **Aba Início**: resumo de CPU e GPU (frequência, uso, temperatura e ventoinha).
+- **Aba Início**: resumo de CPU e GPU (frequência, uso, temperatura e ventoinha)
+  e faixa compacta de RAM (uso, total, livres e mini cards dos pentes).
+- **Aba RAM**: memória física (total, usada, disponível, % e barra), memória virtual
+  (commit: total, usada, disponível e %) e um card por pente detectado, com identidade
+  única, slot, banco, fabricante, capacidade, tipo e frequência. Campos que o firmware
+  não informar aparecem como “indisponível”.
 - **Aba CPU**: frequência real por núcleo, uso por núcleo, temperatura, voltagem,
   potência do pacote e a ventoinha do cooler (animada, sincronizada com o RPM real).
 - **Aba GPU**: Core/Memory Clock em MHz, uso, temperaturas (Core, Hot Spot, Memory),
@@ -44,32 +49,41 @@ profissional em preto, branco e cinza, com destaques em vermelho, laranja e amar
 
 Duas formas, no mesmo padrão do perfil:
 
-- **Portátil**: extraia `RedCore-2.0-portable.zip` — um único exe auto-contido
+- **Portátil**: extraia `RedCore-2.1-portable.zip` — um único exe auto-contido
   (sem instalar .NET), rode de qualquer pasta.
-- **Instalador**: extraia `RedCore-2.0-installer.zip` e rode `Instalar.cmd`
+- **Instalador**: extraia `RedCore-2.1-installer.zip` e rode `Instalar.cmd`
   (instala em `%LOCALAPPDATA%\Programs\RedCore`, cria atalho no Menu Iniciar
   e entrada de desinstalação — sem precisar de admin).
 
-Clique e rode: ele pede elevação sozinho. Para voltar à versão anterior, renomeie
-`RedCore.exe.bak` de volta para `RedCore.exe`.
+Clique e rode: ele pede elevação sozinho. A versão 2.1 está em `dist\v2.1\`
+(`RedCore.exe`, zips portátil/instalador e `version.txt`). A versão 2.0 continua
+disponível na Release `v2.0.0` do GitHub; a pasta local `dist\v2` foi removida
+após a publicação da 2.1.0.
 
 ## Compilar do fonte
 
 ```
 dotnet build src\RedCore.csproj -c Release
 src\bin\Release\net10.0-windows\RedCore.exe --dump     # teste de coleta (headless)
-src\bin\Release\net10.0-windows\RedCore.exe --uitest   # teste de UI (headless)
+src\bin\Release\net10.0-windows\RedCore.exe --uitest   # abre a janela, navega nas 4 abas e valida
+src\bin\Release\net10.0-windows\RedCore.exe --uitest --screenshot C:\temp\redcore-shots  # salva PNGs das abas
 ```
 
-### Publicar (dist por versão major)
+### Publicar
+
+A versão 2.1.0 foi publicada em `dist\v2.1\`; a 2.0 permanece na Release
+`v2.0.0` do GitHub e a pasta local `dist\v2` foi removida após a publicação:
 
 ```
-powershell -ExecutionPolicy Bypass -File build-release.ps1 -Version 1.0
+dotnet publish src\RedCore.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\v2.1 --nologo
 ```
 
-- Uma pasta por major: `dist\v0`, `dist\v1`…; minors sobrescrevem a mesma pasta.
-- Antes de publicar, o exe atual vira `RedCore.exe.bak` (apenas um backup);
-  se a compilação falhar, o `.bak` fica intacto.
+- `dist\v2.1\` contém `RedCore.exe`, `RedCore-2.1-portable.zip`,
+  `RedCore-2.1-installer.zip` e `version.txt`.
+- A versão anterior (2.0) continua disponível na Release `v2.0.0` do GitHub.
+- O script `build-release.ps1` mantém a política antiga por major (`dist\v<major>`,
+  com backup `.bak`); para a 2.1 a publicação foi feita diretamente na pasta própria.
 
 ### Ícone
 

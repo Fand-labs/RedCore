@@ -1,5 +1,31 @@
 # Registro de alterações
 
+## [2.1.0] — 24/12/2026
+
+Finalização da aba RAM dedicada e correções na coleta de memória.
+
+### Aba RAM (finalizada)
+- Quarta aba **RAM** integrada à navegação, com memória física: capacidade total,
+  utilizada, disponível, percentual e barra de utilização.
+- Memória virtual (commit: RAM + arquivo de paginação) com total, utilizada,
+  disponível e percentual via `GlobalMemoryStatusEx` (`TotalPageFile`/`AvailPageFile`);
+  quando o total não é calculável, os campos mostram indisponibilidade.
+- Um card individual por pente detectado na aba RAM (sem limite); a Início mantém
+  os cards compactos aprovados na 2.0.
+- Cada card mostra identidade única (`Pente 1`, `Pente 2`...), slot, banco,
+  fabricante, capacidade, tipo (`DDR3`/`DDR4`/`DDR5` etc.) e frequência.
+- Tipo lido de `SMBIOSMemoryType` com fallback para `MemoryType` — corrige firmwares
+  que retornam `MemoryType = 0` (neste hardware o tipo real é DDR4 em SMBIOS 26).
+- Identificação individual mesmo quando o firmware repete o nome do slot: neste
+  hardware os dois pentes são `DIMM 0`, diferenciados por `Pente 1/2` e banco
+  (`P0 CHANNEL A` / `P0 CHANNEL B`).
+- Campos ausentes no firmware aparecem como “indisponível”; nenhum dado é inventado.
+- WMI consultado uma única vez em segundo plano (sem consultas a cada atualização);
+  a leitura física/virtual por atualização usa apenas a API do Windows.
+- `--dump` lista memória virtual e todos os campos dos pentes; `--uitest` valida a
+  abertura e a navegação nas quatro abas e aceita `--screenshot <pasta>` para gerar
+  imagens de conferência.
+
 ## [2.0.0] — 23/12/2026
 
 Redesenho da tela inicial como painel único.

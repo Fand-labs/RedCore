@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -239,12 +240,53 @@ public partial class MainWindow : Window
 
     private void ApplyDimms(List<RamDimm> dimms)
     {
-        RamDimms.Children.Clear();
         var style = (Style)FindResource("SecondaryCard");
 
-        if (dimms.Count == 0)
+        // Inicio: cards compactos (limite visual de 4). Aba RAM: um card por pente detectado.
+        BuildDimmCards(RamDimms, dimms.Take(4).ToList(), style, detailed: false, minWidth: 168);
+        BuildDimmCards(RamTabDimms, dimms, style, detailed: true, minWidth: 220);
+
+        if (dimms.Count > 0)
         {
-            RamDimms.Children.Add(new Border
+            double totalGb = dimms.Sum(d => d.CapacityBytes) / 1073741824.0;
+            int maxSpeed = dimms.Max(d => d.SpeedMhz);
+            var types = dimms.Select(d => d.Type).Where(t => t.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var parts = new List<string>
+            {
+                $"{dimms.Count} {(dimms.Count == 1 ? "pente" : "pentes")}",
+                $"{totalGb:0.#} GB instalados",
+                types.Count > 0 ? string.Join("/", types) : "tipo indisponível",
+                maxSpeed > 0 ? $"{maxSpeed} MHz" : "frequência indisponível",
+            };
+            RamTabSummary.Text = string.Join(" · ", parts);
+            RamTabCountText.Text = dimms.Count.ToString();
+        }
+        else
+        {
+            RamTabSummary.Text = "pentes não detectados";
+            RamTabCountText.Text = "--";
+        }
+    }
+
+    private static void AddDimmField(StackPanel stack, string label, string value)
+    {
+        var tb = new TextBlock
+        {
+            FontSize = 11, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap,
+        };
+        tb.Inlines.Add(new Run { Text = label + ": ", Foreground = ChipFg });
+        tb.Inlines.Add(new Run { Text = value, Foreground = value == "indisponível" ? ChipFg : TextFg });
+        stack.Children.Add(tb);
+    }
+
+    private void BuildDimmCards(WrapPanel container, List<RamDimm> dimmList, Style style, bool detailed, double minWidth)
+    {
+        container.Children.Clear();
+
+        if (dimmList.Count == 0)
+        {
+            container.Children.Add(new Border
             {
                 Style = style,
                 Margin = new Thickness(0, 0, 8, 0),
@@ -253,34 +295,63 @@ public partial class MainWindow : Window
             return;
         }
 
-        var dimmList = dimms.Take(4).ToList();
+        var slotCounts = dimmList
+            .GroupBy(d => d.Slot, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+
         for (int i = 0; i < dimmList.Count; i++)
         {
             var d = dimmList[i];
-            var slotTitle = d.Slot.Length > 0 ? d.Slot : "DIMM";
-            if (dimmList.Count(x => x.Slot == d.Slot) > 1) slotTitle += $" · {i + 1}º pente";
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock
+
+            if (detailed)
             {
-                Text = slotTitle,
-                Foreground = TextFg, FontSize = 12, FontWeight = FontWeights.SemiBold,
-            });
-            stack.Children.Add(new TextBlock
-            {
-                Text = $"{d.CapacityBytes / 1073741824.0:0} GB · {(d.SpeedMhz > 0 ? $"{d.SpeedMhz} MHz" : "—")}",
-                Foreground = ChipFg, FontSize = 11, Margin = new Thickness(0, 2, 0, 0),
-            });
-            if (d.Manufacturer.Length > 0)
+                // Identidade individual (Pente N) + slot; repeticao de nome de slot
+                // nao colide porque cada pente recebe um numero unico.
+                var slotTitle = d.Slot.Length > 0 ? d.Slot : "slot indisponível";
                 stack.Children.Add(new TextBlock
                 {
-                    Text = d.Manufacturer, Foreground = ChipFg, FontSize = 10, Margin = new Thickness(0, 1, 0, 0),
+                    Text = $"{d.Identity} · {slotTitle}",
+                    Foreground = TextFg, FontSize = 14, FontWeight = FontWeights.SemiBold,
+                });
+                AddDimmField(stack, "Slot", d.SlotDisplay);
+                AddDimmField(stack, "Banco", d.BankDisplay);
+                AddDimmField(stack, "Fabricante", d.ManufacturerDisplay);
+                AddDimmField(stack, "Capacidade", $"{d.CapacityBytes / 1073741824.0:0.#} GB");
+                AddDimmField(stack, "Tipo", d.TypeDisplay);
+                AddDimmField(stack, "Frequência", d.SpeedDisplay);
+            }
+            else
+            {
+                var slotTitle = d.Slot.Length > 0 ? d.Slot : "DIMM";
+                if (slotCounts.TryGetValue(d.Slot, out var same) && same > 1) slotTitle += $" · {d.Identity}";
+                stack.Children.Add(new TextBlock
+                {
+                    Text = slotTitle,
+                    Foreground = TextFg, FontSize = 12, FontWeight = FontWeights.SemiBold,
                 });
 
-            RamDimms.Children.Add(new Border
+                var capSpeed = $"{d.CapacityBytes / 1073741824.0:0.#} GB · {(d.SpeedMhz > 0 ? $"{d.SpeedMhz} MHz" : "—")}" +
+                               (d.Type.Length > 0 ? $" · {d.Type}" : "");
+                stack.Children.Add(new TextBlock
+                {
+                    Text = capSpeed,
+                    Foreground = ChipFg,
+                    FontSize = 11,
+                    Margin = new Thickness(0, 2, 0, 0),
+                });
+                stack.Children.Add(new TextBlock
+                {
+                    Text = d.Manufacturer.Length > 0 ? d.Manufacturer : "fabricante indisponível",
+                    Foreground = ChipFg, FontSize = 10, Margin = new Thickness(0, 1, 0, 0),
+                });
+            }
+
+            container.Children.Add(new Border
             {
                 Style = style,
-                Margin = new Thickness(0, 0, 8, 0),
-                MinWidth = 168,
+                Margin = new Thickness(0, 0, 8, 8),
+                MinWidth = minWidth,
                 Child = stack,
             });
         }
@@ -850,12 +921,52 @@ public partial class MainWindow : Window
             RamFillCol.Width = new GridLength(Math.Max(0.001, pct), GridUnitType.Star);
             RamRestCol.Width = new GridLength(Math.Max(0.001, 100 - pct), GridUnitType.Star);
             RamFillBorder.Background = TempBrush(pct, 100);
+
+            // Aba RAM: memoria fisica (usada, total, disponivel, % e barra)
+            RamTabUsedText.Text = RamUsedText.Text;
+            RamTabTotalText.Text = RamTotalText.Text;
+            RamTabSubText.Text = $"Disponível: {availGb:0.0} GB · Total: {totalGb:0.0} GB · {pct:0}% em uso";
+            RamTabPctBig.Text = $"{pct:0}%";
+            RamTabFillCol.Width = RamFillCol.Width;
+            RamTabRestCol.Width = RamRestCol.Width;
+            RamTabFillBorder.Background = RamFillBorder.Background;
+            RamTabTotalCardText.Text = $"{totalGb:0.0}";
+            RamTabAvailText.Text = $"{availGb:0.0}";
+
+            // Aba RAM: memoria virtual (commit) — total, utilizada, disponivel e %
+            if (ram.HasVirtual)
+            {
+                double vTotalGb = ram.VirtualTotalBytes / 1073741824.0;
+                double vUsedGb = ram.VirtualUsedBytes / 1073741824.0;
+                double vAvailGb = ram.VirtualAvailableBytes / 1073741824.0;
+                RamTabVirtTotalText.Text = $"{vTotalGb:0.0}";
+                RamTabVirtUsedText.Text = $"{vUsedGb:0.0}";
+                RamTabVirtAvailText.Text = $"{vAvailGb:0.0}";
+                RamTabVirtPctText.Text = $"{ram.VirtualUsedPercent:0}%";
+            }
+            else
+            {
+                RamTabVirtTotalText.Text = "--";
+                RamTabVirtUsedText.Text = "--";
+                RamTabVirtAvailText.Text = "--";
+                RamTabVirtPctText.Text = "--";
+            }
         }
         else
         {
             RamUsedText.Text = "--";
             RamTotalText.Text = "/ -- GB";
             RamPctText.Text = "uso de memória indisponível";
+            RamTabUsedText.Text = "--";
+            RamTabTotalText.Text = "/ -- GB";
+            RamTabSubText.Text = "uso de memória indisponível";
+            RamTabPctBig.Text = "--";
+            RamTabTotalCardText.Text = "--";
+            RamTabAvailText.Text = "--";
+            RamTabVirtTotalText.Text = "--";
+            RamTabVirtUsedText.Text = "--";
+            RamTabVirtAvailText.Text = "--";
+            RamTabVirtPctText.Text = "--";
         }
 
         // imagens de dispositivo: checa o cache local so a cada ~5 s (download termina em background)
@@ -927,8 +1038,9 @@ public partial class MainWindow : Window
         PanelHome.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         PanelCpu.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         PanelGpu.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
+        PanelRam.Visibility = index == 3 ? Visibility.Visible : Visibility.Collapsed;
 
-        foreach (var (tab, i) in new[] { (TabHome, 0), (TabCpu, 1), (TabGpu, 2) })
+        foreach (var (tab, i) in new[] { (TabHome, 0), (TabCpu, 1), (TabGpu, 2), (TabRam, 3) })
         {
             tab.Background = index == i ? TabActiveBg : Brushes.Transparent;
             tab.Foreground = index == i ? TabActiveFg : TabIdleFg;
@@ -938,6 +1050,7 @@ public partial class MainWindow : Window
     private void TabHome_Click(object sender, RoutedEventArgs e) => SelectTab(0);
     private void TabCpu_Click(object sender, RoutedEventArgs e) => SelectTab(1);
     private void TabGpu_Click(object sender, RoutedEventArgs e) => SelectTab(2);
+    private void TabRam_Click(object sender, RoutedEventArgs e) => SelectTab(3);
 
     private void Elevate_Click(object sender, RoutedEventArgs e)
     {
