@@ -47,6 +47,8 @@ profissional em preto, branco e cinza, com destaques em vermelho, laranja e amar
 
 ## Usar o executável
 
+Site do projeto: https://fand-labs.github.io/RedCore/
+
 Duas formas, no mesmo padrão do perfil:
 
 - **Portátil**: extraia `RedCore-2.1-portable.zip` — um único exe auto-contido

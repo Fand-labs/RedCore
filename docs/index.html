@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RedCore — monitor de hardware AMD para Windows</title>
+  <meta name="description" content="Monitor de hardware para Windows com foco em AMD Ryzen + Radeon: frequências reais, temperaturas, potência, ventoinhas animadas e aba dedicada de RAM. Open source (MIT).">
+  <meta property="og:title" content="RedCore">
+  <meta property="og:description" content="Monitor de hardware AMD para Windows: CPU e GPU lado a lado, aba RAM dedicada, frequências reais e ventoinhas animadas.">
+  <meta property="og:image" content="https://fand-labs.github.io/RedCore/assets/social-preview.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/icon.png">
+  <style>
+    :root {
+      --bg: #101012; --surface: #17181b; --surface2: #23252a; --border: #363941;
+      --text: #e8e9ec; --muted: #989ca5; --accent: #e5484d; --accent-soft: #ff8a5c;
+      --accent-warm: #ffc24d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 400px at 50% -120px, rgba(229, 72, 77, .18), transparent 70%),
+        var(--bg);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .hero { text-align: center; padding: 72px 0 32px; }
+    .logo { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+    h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 700; letter-spacing: -.02em; margin-top: 24px; }
+    .tagline { color: var(--muted); font-size: clamp(16px, 2.4vw, 20px); margin-top: 10px; }
+    .actions { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 11px 22px; border-radius: 10px; text-decoration: none;
+      font-weight: 600; font-size: 15px; color: var(--text);
+      background: var(--surface2); border: 1px solid var(--border);
+      transition: transform .12s ease, background .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #2b2d33; }
+    .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    .btn.primary:hover { background: #f25a5f; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 16px; }
+    .preview { margin: 10px 0 8px; }
+    .preview img {
+      display: block; width: 100%; height: auto; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; padding: 36px 0 24px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; transition: border-color .12s ease, transform .12s ease;
+    }
+    .card:hover { border-color: #4a4d57; transform: translateY(-2px); }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card h3 .dot { color: var(--accent); }
+    .card p { color: var(--muted); font-size: 14px; }
+    .section-title { font-size: clamp(20px, 3vw, 24px); margin: 26px 0 14px; }
+    .shots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin-bottom: 28px;
+    }
+    .shot {
+      margin: 0; overflow: hidden; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px;
+      transition: border-color .12s ease, transform .12s ease;
+    }
+    .shot:hover { border-color: #4a4d57; transform: translateY(-2px); }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption {
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px;
+    }
+    .shot figcaption strong { color: var(--text); font-weight: 600; }
+    .cta {
+      margin: 8px 0 56px; padding: 28px; border-radius: 16px; text-align: center;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(229,72,77,.10), rgba(255,138,92,.05) 60%, transparent);
+    }
+    .cta h2 { font-size: 22px; }
+    .cta p { color: var(--muted); margin: 8px 0 18px; }
+    .cta .note { font-size: 13px; margin: 14px 0 0; }
+    footer { border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+    .bar { height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-soft), var(--accent-warm)); }
+  </style>
+</head>
+<body>
+  <div class="bar"></div>
+  <header class="hero wrap">
+    <img class="logo" src="assets/icon.png" alt="Ícone do RedCore">
+    <h1>RedCore</h1>
+    <p class="tagline">Monitor de hardware AMD para Windows, em tempo real.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Fand-labs/RedCore/releases/latest">Baixar agora</a>
+      <a class="btn" href="https://github.com/Fand-labs/RedCore">Ver no GitHub</a>
+    </div>
+    <p class="meta">Windows 10/11 · x64 · portátil ou instalador · open source (MIT)</p>
+  </header>
+
+  <main class="wrap">
+    <section class="preview">
+      <img src="assets/social-preview.png" alt="RedCore — monitor de hardware AMD para Windows: Ryzen + Radeon, frequências reais e ventoinhas animadas">
+    </section>
+
+    <section class="features">
+      <div class="card"><h3><span class="dot">●</span> Painel único na Início</h3><p>CPU e GPU lado a lado com uso, frequência, temperatura e ventoinhas. A RAM aparece em uma faixa compacta logo abaixo.</p></div>
+      <div class="card"><h3><span class="dot">●</span> Aba RAM dedicada</h3><p>Memória física e virtual (commit) com total, uso, disponível e barra. Um card por pente com slot, banco, fabricante, capacidade, tipo e frequência.</p></div>
+      <div class="card"><h3><span class="dot">●</span> Frequência real da CPU</h3><p>Leitura MSR APERF/MPERF via PawnIO, com fallback PDH do Windows. As duas fontes aparecem comparadas na tela.</p></div>
+      <div class="card"><h3><span class="dot">●</span> GPU AMD em detalhe</h3><p>Core e Memory Clock, uso, temperaturas Core, Hot Spot e Memory, voltagem, potência, VRAM e ventoinhas animadas.</p></div>
+      <div class="card"><h3><span class="dot">●</span> Temperaturas e ventoinhas</h3><p>Sensores via LibreHardwareMonitor. Ventoinhas visíveis mesmo paradas (0 RPM), com animação suave e barras térmicas pelos limites de cada componente.</p></div>
+      <div class="card"><h3><span class="dot">●</span> Pronto para usar</h3><p>Janela 800×700 que abre pronta, instância única e auto-elevação. Sem admin ou PawnIO, funciona em modo básico. Imagens dos componentes com cache offline.</p></div>
+    </section>
+
+    <h2 class="section-title">Quatro abas, uma janela.</h2>
+    <section class="shots">
+      <figure class="shot"><img src="assets/screenshots/inicio.png" alt="Aba Início do RedCore com CPU e GPU lado a lado e a faixa de RAM" loading="lazy"><figcaption><strong>Início</strong> — CPU e GPU lado a lado, com a faixa de RAM.</figcaption></figure>
+      <figure class="shot"><img src="assets/screenshots/cpu.png" alt="Aba CPU do RedCore com frequência e uso por núcleo" loading="lazy"><figcaption><strong>CPU</strong> — frequência real, uso por núcleo, temperatura, potência e ventoinha.</figcaption></figure>
+      <figure class="shot"><img src="assets/screenshots/gpu.png" alt="Aba GPU do RedCore com clocks, temperaturas, energia e ventoinhas" loading="lazy"><figcaption><strong>GPU</strong> — clocks, temperaturas, energia, VRAM e ventoinhas.</figcaption></figure>
+      <figure class="shot"><img src="assets/screenshots/ram.png" alt="Aba RAM do RedCore com memória física, virtual e cards dos pentes" loading="lazy"><figcaption><strong>RAM</strong> — memória física, virtual e um card por pente.</figcaption></figure>
+    </section>
+
+    <section class="cta">
+      <h2>Suas peças, em tempo real.</h2>
+      <p>Ryzen e Radeon na mesma janela: frequências reais, temperaturas, potência, ventoinhas e memória. Baixe, extraia e rode — o app pede elevação sozinho.</p>
+      <a class="btn primary" href="https://github.com/Fand-labs/RedCore/releases/latest">Baixar o RedCore</a>
+      <p class="note">A leitura MSR precisa do driver PawnIO (opcional). Sem ele, o RedCore funciona em modo básico (PDH + GPU).</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>MIT © Fand-labs · monitor de hardware para AMD Ryzen + Radeon</span>
+      <span><a href="https://github.com/Fand-labs/RedCore/releases">Releases</a> · <a href="https://github.com/Fand-labs/RedCore/blob/main/CONTRIBUTING.md">Contribuir</a> · <a href="https://github.com/Fand-labs/RedCore">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
