@@ -1,0 +1,48 @@
+# RedCore
+
+> RedCore is a free, open-source AMD hardware monitoring application for Windows 10/11 (x64), focused on AMD Ryzen CPUs and AMD Radeon GPUs. License: MIT. Built with C# on .NET 10 and WPF.
+
+## What it does (implemented and verified features)
+
+- Home tab: CPU and GPU side by side (frequency, usage, temperature, fan) plus a compact RAM strip with DIMM cards.
+- CPU tab: real frequency and usage per core, temperature, voltage, package power, and the cooler fan animated at the real RPM.
+- GPU tab: Core and Memory Clock (MHz), usage, Core / Hot Spot / Memory temperatures, voltage, power, accumulated energy, VRAM, and three animated fans for the RX 7600 driven by the single real RPM reading.
+- RAM tab: physical memory, virtual memory (commit), and one card per DIMM with slot, bank, manufacturer, capacity, type and frequency. Fields missing in firmware show as “unavailable”.
+- CPU effective clock from two compared sources: MSR APERF/MPERF via the PawnIO driver (needs admin, same technique as HWiNFO/CPU-Z) and Windows PDH (fallback, no admin).
+- Temperatures and fans via LibreHardwareMonitor. Fans stay visible at 0 RPM and animate with inertia.
+- 800x700 single window, single instance, self-elevation, offline image cache.
+
+## Requirements
+
+- Windows 10 or Windows 11, x64.
+- PawnIO driver (https://pawnio.eu) is optional; without admin or the driver RedCore runs in basic mode (PDH + GPU sensors).
+
+## Download (v2.1.0, published 2026-12-24)
+
+- Site (English): https://fand-labs.github.io/RedCore/
+- Site (Portuguese): https://fand-labs.github.io/RedCore/pt-BR/
+- Releases: https://github.com/Fand-labs/RedCore/releases
+- Portable: https://github.com/Fand-labs/RedCore/releases/download/v2.1.0/RedCore-2.1-portable.zip
+  SHA-256: 2df716b3d18c7a33e2f3a37df6ba22c7e97dc1fe28c361fc4dcd1dbb4d5d3bb1
+- Installer: https://github.com/Fand-labs/RedCore/releases/download/v2.1.0/RedCore-2.1-installer.zip
+  SHA-256: fdfddcdfe797375d56d95293469096121be991fb4555a2c9b4dfbeb0836bf581
+
+The executables are not code-signed (verified with Get-AuthenticodeSignature). Windows SmartScreen may warn.
+
+## Known limits
+
+- Thermal and power limits are references per hardware family (configurable in %APPDATA%\RedCore\settings.json), not values read from the driver via ADLX.
+- The GPU driver identifies the chip, not the board vendor; the device image is per chip/model with a manual override.
+- RedCore is read-only: no overclock, no voltage changes, no fan curve control.
+
+## Source and docs
+
+- Repository: https://github.com/Fand-labs/RedCore
+- Changelog: https://github.com/Fand-labs/RedCore/blob/main/CHANGELOG.md
+- Contributing: https://github.com/Fand-labs/RedCore/blob/main/CONTRIBUTING.md
+- Security: https://github.com/Fand-labs/RedCore/blob/main/SECURITY.md
+
+## Related
+
+- Fand-labs (independent open-source software lab): https://fand-labs.github.io/
+- VeloCopy (Windows file copy utility): https://fand-labs.github.io/VeloCopy/

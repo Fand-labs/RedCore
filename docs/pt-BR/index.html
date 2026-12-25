@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RedCore — monitor de hardware AMD para Windows (Ryzen + Radeon)</title>
+  <meta name="description" content="RedCore é um monitor de hardware AMD gratuito e open source para Windows 10/11. Frequência real e clock efetivo por núcleo do Ryzen, temperaturas de hotspot e memória da GPU Radeon, RPM de ventoinhas, potência e aba RAM dedicada. Portátil ou instalador, licença MIT.">
+  <link rel="canonical" href="https://fand-labs.github.io/RedCore/pt-BR/">
+  <link rel="alternate" hreflang="en" href="https://fand-labs.github.io/RedCore/">
+  <link rel="alternate" hreflang="pt-BR" href="https://fand-labs.github.io/RedCore/pt-BR/">
+  <link rel="alternate" hreflang="x-default" href="https://fand-labs.github.io/RedCore/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#101012">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fand-labs">
+  <meta property="og:title" content="RedCore — monitor de hardware AMD para Windows">
+  <meta property="og:description" content="Ryzen + Radeon em um dashboard dark: frequência real por núcleo, GPU hotspot, temperaturas, potência, ventoinhas e RAM. Open source (MIT).">
+  <meta property="og:url" content="https://fand-labs.github.io/RedCore/pt-BR/">
+  <meta property="og:image" content="https://fand-labs.github.io/RedCore/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="RedCore — monitor de hardware AMD para Windows">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RedCore — monitor de hardware AMD para Windows">
+  <meta name="twitter:description" content="Ryzen + Radeon em um dashboard dark: frequência real por núcleo, GPU hotspot, temperaturas, potência, ventoinhas e RAM. Open source (MIT).">
+  <meta name="twitter:image" content="https://fand-labs.github.io/RedCore/assets/social-preview.png">
+  <link rel="icon" href="../assets/icon.png">
+  <style>
+    :root {
+      --bg: #101012; --surface: #17181b; --surface2: #23252a; --border: #363941;
+      --text: #e8e9ec; --muted: #a3a7b0; --accent: #e5484d; --accent-soft: #ff8a5c;
+      --accent-warm: #ffc24d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    html, body { background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 400px at 50% -120px, rgba(229, 72, 77, .18), transparent 70%),
+        var(--bg);
+    }
+    a { color: #ffb3a0; }
+    a:hover { color: #fff; }
+    a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent-warm); outline-offset: 3px; border-radius: 6px; }
+    .skip { position: absolute; left: -9999px; top: 8px; background: var(--surface2); color: var(--text); padding: 8px 14px; border-radius: 8px; z-index: 10; }
+    .skip:focus { left: 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0 0; font-size: 14px; }
+    .topnav nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    .topnav a { color: var(--muted); text-decoration: none; }
+    .topnav a:hover { color: var(--text); }
+    .hero { text-align: center; padding: 56px 0 32px; }
+    .logo { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+    h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 700; letter-spacing: -.02em; margin-top: 24px; }
+    .tagline { color: var(--muted); font-size: clamp(16px, 2.4vw, 20px); margin-top: 10px; }
+    .actions { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 11px 22px; border-radius: 10px; text-decoration: none;
+      font-weight: 600; font-size: 15px; color: var(--text);
+      background: var(--surface2); border: 1px solid var(--border);
+      transition: transform .12s ease, background .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #2b2d33; }
+    .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    .btn.primary:hover { background: #f25a5f; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 16px; }
+    .preview { margin: 10px 0 8px; }
+    .preview img {
+      display: block; width: 100%; height: auto; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+    .intro { color: var(--muted); font-size: 16px; max-width: 76ch; margin: 22px 0 0; }
+    .intro strong { color: var(--text); }
+    .section-title { font-size: clamp(20px, 3vw, 26px); margin: 38px 0 14px; letter-spacing: -.01em; }
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; padding: 10px 0 8px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; transition: border-color .12s ease, transform .12s ease;
+    }
+    .card:hover { border-color: #4a4d57; transform: translateY(-2px); }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card h3 .dot { color: var(--accent); }
+    .card p { color: var(--muted); font-size: 14px; }
+    .shots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin-bottom: 8px;
+    }
+    .shot {
+      margin: 0; overflow: hidden; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px;
+      transition: border-color .12s ease, transform .12s ease;
+    }
+    .shot:hover { border-color: #4a4d57; transform: translateY(-2px); }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption { padding: 10px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .shot figcaption strong { color: var(--text); font-weight: 600; }
+    .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .download {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .download h3 { font-size: 17px; }
+    .download p { color: var(--muted); font-size: 14px; }
+    .download .btn { align-self: flex-start; margin-top: auto; }
+    .tag { display: inline-block; font-size: 12px; color: var(--accent-soft); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--text); font-weight: 600; }
+    td { color: var(--muted); }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; color: #f0d7cf; word-break: break-all; }
+    .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+    .faq { display: grid; gap: 10px; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    details p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .related { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+    .related a {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 16px; text-decoration: none; font-size: 14px; color: var(--text);
+    }
+    .related a:hover { border-color: #4a4d57; }
+    .related span { color: var(--muted); display: block; font-size: 12.5px; margin-top: 2px; }
+    .cta {
+      margin: 36px 0 48px; padding: 28px; border-radius: 16px; text-align: center;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(229,72,77,.10), rgba(255,138,92,.05) 60%, transparent);
+    }
+    .cta h2 { font-size: 22px; }
+    .cta p { color: var(--muted); margin: 8px 0 18px; }
+    .cta .note { font-size: 13px; margin: 14px 0 0; }
+    footer { border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+    .bar { height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-soft), var(--accent-warm)); }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .card, .shot { transition: none; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://fand-labs.github.io/RedCore/#software",
+        "name": "RedCore",
+        "description": "Monitor de hardware AMD gratuito e open source para Windows 10/11. Monitora CPUs AMD Ryzen (frequência real por núcleo, clock efetivo via MSR APERF/MPERF, temperatura, voltagem, potência do pacote, RPM da ventoinha) e GPUs AMD Radeon (clock de núcleo e memória, uso, temperaturas Core, Hot Spot e Memory, voltagem, potência, VRAM e ventoinhas), além de uma aba RAM dedicada com dados de cada pente.",
+        "url": "https://fand-labs.github.io/RedCore/pt-BR/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11",
+        "softwareVersion": "2.1.0",
+        "datePublished": "2026-12-24",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "downloadUrl": "https://github.com/Fand-labs/RedCore/releases/latest",
+        "codeRepository": "https://github.com/Fand-labs/RedCore",
+        "author": { "@type": "Organization", "name": "Fand-labs", "url": "https://fand-labs.github.io/" },
+        "inLanguage": "pt-BR"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "O RedCore é gratuito?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sim. O RedCore é gratuito e open source sob licença MIT. Você pode baixar a versão portátil ou o instalador no GitHub Releases e ler todo o código-fonte no GitHub." }
+          },
+          {
+            "@type": "Question",
+            "name": "Quais hardwares o RedCore suporta?",
+            "acceptedAnswer": { "@type": "Answer", "text": "O RedCore foi feito para plataformas AMD no Windows 10/11 x64: CPUs AMD Ryzen e GPUs AMD Radeon. Os sensores vêm do LibreHardwareMonitor e do PDH do Windows, então sensores de outras marcas podem aparecer, mas o dashboard e os limites são voltados a Ryzen e Radeon." }
+          },
+          {
+            "@type": "Question",
+            "name": "Por que alguns valores de CPU aparecem sem leitura e por que o RedCore pede direitos de administrador?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sensores profundos da CPU e o clock efetivo por MSR APERF/MPERF precisam de acesso ao kernel. O RedCore se eleva sozinho e usa o driver PawnIO para ler MSR, a mesma técnica do HWiNFO e do CPU-Z. Sem direitos de administrador ou sem o driver, o RedCore funciona em modo básico usando PDH do Windows e sensores da GPU." }
+          },
+          {
+            "@type": "Question",
+            "name": "O RedCore altera clocks, voltagens ou curvas de ventoinha?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Não. O RedCore é um software de monitoramento somente leitura. Ele não faz overclock, não altera voltagens e não controla curvas de ventoinha." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Ir para o conteúdo</a>
+  <div class="bar"></div>
+  <div class="wrap topnav">
+    <nav aria-label="Seções do site">
+      <a href="#features">Recursos</a>
+      <a href="#screenshots">Telas</a>
+      <a href="#download">Baixar</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+    <nav aria-label="Idioma">
+      <a href="/RedCore/" lang="en" hreflang="en">English</a> ·
+      <a href="/RedCore/pt-BR/" aria-current="page" lang="pt-BR">Português</a>
+    </nav>
+  </div>
+
+  <header class="hero wrap">
+    <img class="logo" src="../assets/icon.png" alt="Ícone do RedCore" width="96" height="96">
+    <h1>RedCore</h1>
+    <p class="tagline">Monitor de hardware AMD para Windows — Ryzen + Radeon em um dashboard.</p>
+    <div class="actions">
+      <a class="btn primary" href="#download">Baixar o RedCore 2.1</a>
+      <a class="btn" href="https://github.com/Fand-labs/RedCore">Código no GitHub</a>
+    </div>
+    <p class="meta">Windows 10/11 · x64 · portátil ou instalador · open source (MIT)</p>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="preview" aria-label="Prévia do dashboard do RedCore">
+      <img src="../assets/social-preview.png" alt="RedCore — monitor de hardware AMD para Windows: Ryzen 5 5500 e Radeon RX 7600 em um dashboard dark">
+    </section>
+
+    <p class="intro">O RedCore é um <strong>monitor de hardware AMD gratuito para Windows</strong> que mostra CPUs AMD Ryzen e GPUs AMD Radeon lado a lado. Ele lê a <strong>frequência real de cada núcleo</strong> da CPU, as temperaturas de <strong>Hot Spot</strong> e memória da GPU, RPM das ventoinhas, potência e detalhes da memória, tudo em um dashboard dark com quatro abas: Início, CPU, GPU e RAM.</p>
+
+    <section id="features" aria-labelledby="features-title">
+      <h2 class="section-title" id="features-title">O que o RedCore faz</h2>
+      <div class="features">
+        <div class="card"><h3><span class="dot">●</span> Painel único na Início</h3><p>CPU e GPU lado a lado com uso, frequência, temperatura e ventoinhas. A RAM aparece em uma faixa compacta logo abaixo.</p></div>
+        <div class="card"><h3><span class="dot">●</span> Aba RAM dedicada</h3><p>Memória física e virtual (commit) com total, uso, disponível e barra. Um card por pente com slot, banco, fabricante, capacidade, tipo e frequência.</p></div>
+        <div class="card"><h3><span class="dot">●</span> Frequência real da CPU</h3><p>Leitura MSR APERF/MPERF via PawnIO, com fallback PDH do Windows. As duas fontes aparecem comparadas na tela.</p></div>
+        <div class="card"><h3><span class="dot">●</span> GPU AMD em detalhe</h3><p>Core e Memory Clock, uso, temperaturas Core, Hot Spot e Memory, voltagem, potência, VRAM e ventoinhas animadas.</p></div>
+        <div class="card"><h3><span class="dot">●</span> Temperaturas e ventoinhas</h3><p>Sensores via LibreHardwareMonitor. Ventoinhas visíveis mesmo paradas (0 RPM), com animação suave e barras térmicas pelos limites de cada componente.</p></div>
+        <div class="card"><h3><span class="dot">●</span> Pronto para usar</h3><p>Janela 800×700 que abre pronta, instância única e auto-elevação. Sem admin ou PawnIO, funciona em modo básico. Imagens dos componentes com cache offline.</p></div>
+      </div>
+    </section>
+
+    <section id="screenshots" aria-labelledby="screenshots-title">
+      <h2 class="section-title" id="screenshots-title">Quatro abas, uma janela</h2>
+      <div class="shots">
+        <figure class="shot"><img src="../assets/screenshots/inicio.png" alt="Aba Início do RedCore com o Ryzen 5 5500 e a Radeon RX 7600 lado a lado e a faixa de RAM" loading="lazy" width="800" height="700"><figcaption><strong>Início</strong> — CPU e GPU lado a lado, com a faixa de RAM.</figcaption></figure>
+        <figure class="shot"><img src="../assets/screenshots/cpu.png" alt="Aba CPU do RedCore com frequência e uso por núcleo do Ryzen 5 5500" loading="lazy" width="800" height="700"><figcaption><strong>CPU</strong> — frequência real, uso por núcleo, temperatura, potência e ventoinha.</figcaption></figure>
+        <figure class="shot"><img src="../assets/screenshots/gpu.png" alt="Aba GPU do RedCore com clocks, temperaturas Core, Hot Spot e Memory, potência e três ventoinhas" loading="lazy" width="800" height="700"><figcaption><strong>GPU</strong> — clocks, temperaturas, potência, VRAM e ventoinhas.</figcaption></figure>
+        <figure class="shot"><img src="../assets/screenshots/ram.png" alt="Aba RAM do RedCore com memória física, virtual e um card por pente" loading="lazy" width="800" height="700"><figcaption><strong>RAM</strong> — memória física, virtual e um card por pente.</figcaption></figure>
+      </div>
+      <p class="note">Telas geradas pelo RedCore 2.1 com o modo interno <code>--uitest --screenshot</code>.</p>
+    </section>
+
+    <section id="download" aria-labelledby="download-title">
+      <h2 class="section-title" id="download-title">Baixar o RedCore 2.1.0</h2>
+      <div class="downloads">
+        <div class="download">
+          <span class="tag">Portátil</span>
+          <h3>RedCore 2.1 — portátil</h3>
+          <p>Um único <code>RedCore.exe</code> auto-contido. Extraia e rode de qualquer pasta. Não precisa instalar o .NET.</p>
+          <a class="btn primary" href="https://github.com/Fand-labs/RedCore/releases/download/v2.1.0/RedCore-2.1-portable.zip">Baixar zip portátil</a>
+        </div>
+        <div class="download">
+          <span class="tag">Instalador</span>
+          <h3>RedCore 2.1 — instalador</h3>
+          <p>Extraia e rode <code>Instalar.cmd</code>. Instala em <code>%LOCALAPPDATA%\Programs\RedCore</code>, cria atalho no Menu Iniciar e entrada de desinstalação. Sem admin.</p>
+          <a class="btn" href="https://github.com/Fand-labs/RedCore/releases/download/v2.1.0/RedCore-2.1-installer.zip">Baixar zip instalador</a>
+        </div>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">Hashes SHA-256 (v2.1.0)</h3>
+      <table>
+        <thead><tr><th scope="col">Arquivo</th><th scope="col">SHA-256</th></tr></thead>
+        <tbody>
+          <tr><td>RedCore-2.1-portable.zip</td><td><code>2df716b3d18c7a33e2f3a37df6ba22c7e97dc1fe28c361fc4dcd1dbb4d5d3bb1</code></td></tr>
+          <tr><td>RedCore-2.1-installer.zip</td><td><code>fdfddcdfe797375d56d95293469096121be991fb4555a2c9b4dfbeb0836bf581</code></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Confira antes de executar: <code>Get-FileHash .\RedCore-2.1-portable.zip -Algorithm SHA256</code> no PowerShell. Os executáveis ainda não têm assinatura de código, então o SmartScreen do Windows pode mostrar um aviso. O RedCore precisa do driver <a href="https://pawnio.eu" rel="noopener">PawnIO</a> (opcional) para leituras MSR; ele pede elevação ao iniciar.</p>
+    </section>
+
+    <section aria-labelledby="tech-title">
+      <h2 class="section-title" id="tech-title">Notas técnicas</h2>
+      <div class="features">
+        <div class="card"><h3>Fontes de frequência da CPU</h3><p><strong>MSR APERF/MPERF</strong> via PawnIO fornece o clock efetivo por núcleo. O <strong>PDH do Windows</strong> (a mesma fonte do Gerenciador de Tarefas) funciona sem admin e serve de fallback. O RedCore mostra as duas para evidenciar diferenças.</p></div>
+        <div class="card"><h3>Limitações conhecidas</h3><p>Limites térmicos e de potência são referências por família de hardware, ajustáveis em <code>%APPDATA%\RedCore\settings.json</code>. O driver identifica o chip da GPU, não o fabricante da placa. Campos ausentes no firmware aparecem como “indisponível”.</p></div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 class="section-title" id="faq-title">Perguntas frequentes</h2>
+      <div class="faq">
+        <details open>
+          <summary>O RedCore é gratuito?</summary>
+          <p>Sim. O RedCore é gratuito e open source sob licença MIT. Você pode baixar a versão portátil ou o instalador no GitHub Releases e ler todo o código-fonte no GitHub.</p>
+        </details>
+        <details>
+          <summary>Quais hardwares o RedCore suporta?</summary>
+          <p>O RedCore foi feito para plataformas AMD no Windows 10/11 x64: CPUs AMD Ryzen e GPUs AMD Radeon. Os sensores vêm do LibreHardwareMonitor e do PDH do Windows, então sensores de outras marcas podem aparecer, mas o dashboard e os limites são voltados a Ryzen e Radeon.</p>
+        </details>
+        <details>
+          <summary>Por que alguns valores de CPU aparecem sem leitura e por que o RedCore pede direitos de administrador?</summary>
+          <p>Sensores profundos da CPU e o clock efetivo por MSR APERF/MPERF precisam de acesso ao kernel. O RedCore se eleva sozinho e usa o driver PawnIO para ler MSR, a mesma técnica do HWiNFO e do CPU-Z. Sem direitos de administrador ou sem o driver, o RedCore funciona em modo básico usando PDH do Windows e sensores da GPU.</p>
+        </details>
+        <details>
+          <summary>O RedCore altera clocks, voltagens ou curvas de ventoinha?</summary>
+          <p>Não. O RedCore é um software de monitoramento somente leitura. Ele não faz overclock, não altera voltagens e não controla curvas de ventoinha.</p>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="related-title">
+      <h2 class="section-title" id="related-title">Relacionados</h2>
+      <div class="related">
+        <a href="https://github.com/Fand-labs/RedCore/blob/main/CHANGELOG.md">Changelog <span>Histórico de versões</span></a>
+        <a href="https://github.com/Fand-labs/RedCore/blob/main/CONTRIBUTING.md">Contribuir <span>Guia de build e testes</span></a>
+        <a href="https://github.com/Fand-labs/RedCore/blob/main/SECURITY.md">Segurança <span>Como reportar vulnerabilidades</span></a>
+        <a href="https://fand-labs.github.io/VeloCopy/pt-BR/">VeloCopy <span>Utilitário de cópia do mesmo laboratório</span></a>
+        <a href="https://fand-labs.github.io/pt-BR/">Fand-labs <span>Laboratório independente de software open source</span></a>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Suas peças, em tempo real.</h2>
+      <p>Ryzen e Radeon na mesma janela: frequências reais, temperaturas, potência, ventoinhas e memória. Baixe, extraia e rode — o app pede elevação sozinho.</p>
+      <a class="btn primary" href="https://github.com/Fand-labs/RedCore/releases/latest">Baixar o RedCore</a>
+      <p class="note">A leitura MSR precisa do driver PawnIO (opcional). Sem ele, o RedCore funciona em modo básico (PDH + GPU).</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>MIT © Fand-labs · monitor de hardware AMD para Ryzen + Radeon no Windows</span>
+      <span><a href="https://github.com/Fand-labs/RedCore/releases">Releases</a> · <a href="https://github.com/Fand-labs/RedCore">GitHub</a> · <a href="../llms.txt">llms.txt</a> · <a href="https://fand-labs.github.io/pt-BR/">Fand-labs</a></span>
+    </div>
+  </footer>
+</body>
+</html>

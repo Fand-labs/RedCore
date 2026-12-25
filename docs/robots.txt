@@ -1,0 +1,6 @@
+# robots.txt for https://fand-labs.github.io/RedCore/
+# Public documentation and download pages. Crawlers are welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://fand-labs.github.io/RedCore/sitemap.xml
