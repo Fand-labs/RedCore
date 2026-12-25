@@ -8,7 +8,7 @@
 **English** · [Português (Brasil)](README.pt-BR.md)
 
 <p align="center">
-  <img src="docs/assets/social-preview.png" alt="RedCore — AMD hardware monitor for Windows" width="800">
+  <img src="assets/social-preview.png" alt="RedCore — AMD hardware monitor for Windows" width="800">
 </p>
 
 **RedCore is a free, open-source AMD hardware monitoring application for Windows**, focused on
@@ -16,15 +16,15 @@ AMD Ryzen CPUs and AMD Radeon GPUs. It puts CPU and GPU side by side in a dark d
 real per-core frequency, GPU Hot Spot and memory temperatures, fan RPM with animated fans,
 power, and a dedicated RAM tab with one card per DIMM.
 
-Project site: **https://fand-labs.github.io/RedCore/**
+Project page: **https://fand-labs.github.io/#redcore**
 
 ## Screenshots
 
 | Home | CPU |
 |---|---|
-| ![Home tab: CPU and GPU side by side, RAM strip](docs/assets/screenshots/inicio.png) | ![CPU tab: per-core frequency and usage](docs/assets/screenshots/cpu.png) |
+| ![Home tab: CPU and GPU side by side, RAM strip](assets/screenshots/inicio.png) | ![CPU tab: per-core frequency and usage](assets/screenshots/cpu.png) |
 | **GPU** | **RAM** |
-| ![GPU tab: clocks, temperatures, power and fans](docs/assets/screenshots/gpu.png) | ![RAM tab: physical and virtual memory, DIMM cards](docs/assets/screenshots/ram.png) |
+| ![GPU tab: clocks, temperatures, power and fans](assets/screenshots/gpu.png) | ![RAM tab: physical and virtual memory, DIMM cards](assets/screenshots/ram.png) |
 
 Screenshots come from the built-in `--uitest --screenshot` mode. The app interface is in Portuguese (pt-BR).
 
@@ -121,7 +121,7 @@ RedCore\
 ├── src\                app (WPF/.NET 10) — sensor engine, UI, device images
 │   └── Assets\         redcore.svg/.ico and the component images
 ├── tools\IconTool\     SVG -> ICO converter (Svg.Skia)
-├── docs\               project site published on GitHub Pages
+├── assets\             icon, social preview and screenshots
 └── build-release.ps1
 ```
 
@@ -159,4 +159,6 @@ Ideas, bug reports and PRs are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) a
 
 Part of **[Fand-labs](https://github.com/Fand-labs)** — an independent open-source software lab
 building practical desktop applications, Windows utilities, hardware monitoring tools and
-developer resources. Sister project: [VeloCopy](https://github.com/Fand-labs/VeloCopy).
+developer resources. Project hub: [fand-labs.github.io](https://fand-labs.github.io/). More
+projects: [VeloCopy](https://github.com/Fand-labs/VeloCopy), [PowerControl](https://github.com/Fand-labs/PowerControl)
+and [Net Speed Monitor](https://github.com/Fand-labs/NetSpeedMonitor).

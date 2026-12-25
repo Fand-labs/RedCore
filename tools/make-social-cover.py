@@ -1,4 +1,4 @@
-# Gera docs/assets/social-preview.png (1280x640) a partir do icone do RedCore.
+# Gera assets/social-preview.png (1280x640) a partir do icone do RedCore.
 # Uso: python tools\make-social-cover.py
 from pathlib import Path
 
@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ICO = ROOT / "src" / "Assets" / "redcore.ico"
-OUT = ROOT / "docs" / "assets" / "social-preview.png"
+OUT = ROOT / "assets" / "social-preview.png"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 W, H = 1280, 640

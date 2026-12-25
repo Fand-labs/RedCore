@@ -8,22 +8,22 @@
 [English](README.md) · **Português (Brasil)**
 
 <p align="center">
-  <img src="docs/assets/social-preview.png" alt="RedCore — monitor de hardware AMD para Windows" width="800">
+  <img src="assets/social-preview.png" alt="RedCore — monitor de hardware AMD para Windows" width="800">
 </p>
 
 O **RedCore é um monitor de hardware AMD gratuito e open source para Windows**, com foco em
 **AMD Ryzen + Radeon**: visual dark profissional em preto, branco e cinza, com destaques em
 vermelho, laranja e amarelo.
 
-Site do projeto: **https://fand-labs.github.io/RedCore/pt-BR/**
+Página do projeto: **https://fand-labs.github.io/pt-BR/#redcore**
 
 ## Telas
 
 | Início | CPU |
 |---|---|
-| ![Aba Início: CPU e GPU lado a lado, faixa de RAM](docs/assets/screenshots/inicio.png) | ![Aba CPU: frequência e uso por núcleo](docs/assets/screenshots/cpu.png) |
+| ![Aba Início: CPU e GPU lado a lado, faixa de RAM](assets/screenshots/inicio.png) | ![Aba CPU: frequência e uso por núcleo](assets/screenshots/cpu.png) |
 | **GPU** | **RAM** |
-| ![Aba GPU: clocks, temperaturas, potência e ventoinhas](docs/assets/screenshots/gpu.png) | ![Aba RAM: memória física e virtual, cards dos pentes](docs/assets/screenshots/ram.png) |
+| ![Aba GPU: clocks, temperaturas, potência e ventoinhas](assets/screenshots/gpu.png) | ![Aba RAM: memória física e virtual, cards dos pentes](assets/screenshots/ram.png) |
 
 Telas geradas pelo modo interno `--uitest --screenshot`.
 
@@ -62,7 +62,7 @@ Telas geradas pelo modo interno `--uitest --screenshot`.
 
 ## Baixar e usar
 
-Site do projeto: https://fand-labs.github.io/RedCore/pt-BR/
+Página do projeto: https://fand-labs.github.io/pt-BR/#redcore
 
 Duas formas, na página de [Releases](https://github.com/Fand-labs/RedCore/releases):
 
@@ -123,7 +123,7 @@ RedCore\
 ├── src\                app (WPF/.NET 10) — motor de sensores, UI, imagens de dispositivos
 │   └── Assets\         redcore.svg/.ico e imagens dos componentes
 ├── tools\IconTool\     conversor SVG -> ICO (Svg.Skia)
-├── docs\               site do projeto publicado no GitHub Pages
+├── assets\             ícone, capa social e telas
 └── build-release.ps1
 ```
 
@@ -162,5 +162,7 @@ Ideias, bugs e PRs são bem-vindos: veja [CONTRIBUTING.md](CONTRIBUTING.md) e
 
 Parte da **[Fand-labs](https://github.com/Fand-labs)** — laboratório independente de software
 open source que cria aplicativos desktop, utilitários para Windows, ferramentas de
-monitoramento de hardware e recursos para desenvolvedores. Projeto irmão:
-[VeloCopy](https://github.com/Fand-labs/VeloCopy).
+monitoramento de hardware e recursos para desenvolvedores. Hub dos projetos:
+[fand-labs.github.io/pt-BR](https://fand-labs.github.io/pt-BR/). Outros projetos:
+[VeloCopy](https://github.com/Fand-labs/VeloCopy), [PowerControl](https://github.com/Fand-labs/PowerControl)
+e [Net Speed Monitor](https://github.com/Fand-labs/NetSpeedMonitor).

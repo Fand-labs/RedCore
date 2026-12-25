@@ -1,4 +1,0 @@
-# SHA-256 checksums for RedCore release assets
-# Verify with: Get-FileHash <file> -Algorithm SHA256   (PowerShell)
-2df716b3d18c7a33e2f3a37df6ba22c7e97dc1fe28c361fc4dcd1dbb4d5d3bb1  RedCore-2.1-portable.zip
-fdfddcdfe797375d56d95293469096121be991fb4555a2c9b4dfbeb0836bf581  RedCore-2.1-installer.zip
